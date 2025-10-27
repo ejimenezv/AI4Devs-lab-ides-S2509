@@ -18,3 +18,50 @@ model User {
   email String  @unique
   name  String?
 }
+
+model Candidate {
+  id               String            @id @default(uuid())
+  firstName        String
+  lastName         String
+  email            String            @unique
+  phone            String
+  address          String
+  cvPath           String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  educations       Education[]
+  workExperiences  WorkExperience[]
+
+  @@index([email])
+}
+
+model Education {
+  id            String    @id @default(uuid())
+  institution   String
+  degree        String
+  fieldOfStudy  String
+  startDate     DateTime
+  endDate       DateTime?
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([candidateId])
+}
+
+model WorkExperience {
+  id          String    @id @default(uuid())
+  company     String
+  position    String
+  description String    @db.Text
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean   @default(false)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([candidateId])
+}
